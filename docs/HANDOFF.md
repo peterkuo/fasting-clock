@@ -81,3 +81,11 @@ node ../webapp-kit/tools/stability-smoke.mjs fasting-clock
 - 代謝階段時間區間（4h / 12h / 16h / 24h）為一般生理參考，非個人化醫療診斷；介面與說明已明確標註健康提醒。
 - 純靜態網頁無法於 App 完全關閉時推播系統通知（未來若有需求可再評估 `.ics` 達標行事曆提醒下載）。
 - 下一步：由常駐窗口「**GH 發布員**」依單線佇列執行建倉、推送、啟用 Pages 與投遞 `directory-queue`。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T12:24:31.760Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/fasting-clock（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/fasting-clock/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs fasting-clock --sync --queue` 投遞至 `webApps` 待合批收錄。
