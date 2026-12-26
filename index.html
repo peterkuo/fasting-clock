@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="description" content="Fasting Clock — a calm, zero-ad offline intermittent fasting timer with 16:8, 18:6, 20:4, OMAD, metabolic stages, calendar history and JSON backup.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fasting Clock">
+  <meta property="og:description" content="A calm, zero-ad offline intermittent fasting timer with 16:8, 18:6, 20:4, OMAD, live metabolic stages and monthly calendar.">
+  <title>Fasting Clock</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span data-text="errorBannerMsg">Something went wrong. Your saved data is safe.</span>
+    <div class="error-banner-actions">
+      <button id="reloadBtn" type="button" data-text="reloadApp">Reload</button>
+      <button id="escapeResetBtn" type="button" data-text="resetLocalData">Reset data</button>
+    </div>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle" data-text="appTitle">Fasting Clock</strong>
+        <small class="version-meta" dir="ltr"><span id="version">v001</span> <span class="beta-tag">· Beta</span> <span class="author-tag">by TaiOne</span></small>
+      </div>
+      <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="workspace">
+      <section class="panel panel-timer" aria-labelledby="appTitle">
+        <div class="protocol-bar" role="group" aria-label="Fasting protocol">
+          <button type="button" class="proto-btn" data-protocol="16:8" aria-pressed="true">
+            <span class="proto-ratio" dir="ltr">16:8</span>
+            <span class="proto-sub" dir="ltr">16h</span>
+          </button>
+          <button type="button" class="proto-btn" data-protocol="18:6" aria-pressed="false">
+            <span class="proto-ratio" dir="ltr">18:6</span>
+            <span class="proto-sub" dir="ltr">18h</span>
+          </button>
+          <button type="button" class="proto-btn" data-protocol="20:4" aria-pressed="false">
+            <span class="proto-ratio" dir="ltr">20:4</span>
+            <span class="proto-sub" dir="ltr">20h</span>
+          </button>
+          <button type="button" class="proto-btn" data-protocol="OMAD" aria-pressed="false">
+            <span class="proto-ratio" dir="ltr">OMAD</span>
+            <span class="proto-sub" dir="ltr">23h</span>
+          </button>
+        </div>
+
+        <div class="card dial-card">
+          <div class="dial-wrap">
+            <svg class="dial-svg" viewBox="0 0 280 280" aria-hidden="true">
+              <circle class="dial-track" cx="140" cy="140" r="116" />
+              <g id="dialTicks" class="dial-ticks"></g>
+              <circle id="dialProgress" class="dial-progress" cx="140" cy="140" r="116" />
+              <circle id="dialKnob" class="dial-knob" cx="140" cy="24" r="6" />
+            </svg>
+            <div class="dial-center">
+              <div id="statusPill" class="status-pill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="statusLabel" data-text="statusFasting">Fasting</span>
+              </div>
+              <output id="timerDisplay" class="timer-display" dir="ltr">00:00:00</output>
+              <button id="modeToggle" type="button" class="mode-toggle" aria-pressed="false">
+                <span id="modeToggleText" data-text="modeElapsed">Elapsed</span>
+                <span id="pctLabel" class="pct-label" dir="ltr">0%</span>
+              </button>
+              <div id="stageBadge" class="stage-badge">
+                <span class="stage-dot" aria-hidden="true"></span>
+                <span id="stageBadgeText">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="schedule-strip">
+            <div class="schedule-cell">
+              <span id="startedCaption" class="meta-label" data-text="startedLabel">Started</span>
+              <span id="startedTime" class="meta-value" dir="ltr">—</span>
+            </div>
+            <div class="schedule-divider" aria-hidden="true"></div>
+            <div class="schedule-cell">
+              <span id="goalCaption" class="meta-label" data-text="goalLabel">Goal</span>
+              <span id="goalTime" class="meta-value" dir="ltr">—</span>
+            </div>
+          </div>
+
+          <div class="primary-actions">
+            <button id="primaryAction" type="button" class="btn btn-primary" data-text="endFast">End fast</button>
+            <button id="editStartBtn" type="button" class="btn btn-secondary" data-text="editStart">Edit start</button>
+          </div>
+        </div>
+
+        <div id="sampleBanner" class="sample-banner" hidden>
+          <span data-text="sampleBadge">Sample data loaded for preview.</span>
+          <button id="clearSampleBtn" type="button" class="link-btn" data-text="clearSample">Clear sample</button>
+        </div>
+      </section>
+
+      <div class="panel panel-insights">
+        <section class="card stages-card" aria-labelledby="stagesHeading">
+          <div class="card-head">
+            <h2 id="stagesHeading" data-text="stagesTitle">Metabolic stages</h2>
+            <span id="stageHourPill" class="pill-subtle" dir="ltr">0.0h</span>
+          </div>
+          <div id="stageTimeline" class="stage-list" role="list"></div>
+          <div id="stageDetail" class="stage-detail" aria-live="polite">
+            <div class="stage-detail-head">
+              <span id="stageDetailDot" class="stage-dot" aria-hidden="true"></span>
+              <strong id="stageDetailTitle">—</strong>
+              <span id="stageDetailRange" class="stage-range" dir="ltr">—</span>
+            </div>
+            <p id="stageDetailDesc" class="stage-detail-desc">—</p>
+            <p class="disclaimer-line" data-text="stagesDisclaimer">General physiological estimates only — not medical advice.</p>
+          </div>
+        </section>
+
+        <section class="card calendar-card" aria-labelledby="calendarHeading">
+          <div class="card-head">
+            <h2 id="calendarHeading" data-text="calendarTitle">Fasting calendar</h2>
+            <div class="calendar-head-actions">
+              <button id="logPastBtn" type="button" class="mini-btn" data-text="logFastShort">+ Log</button>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="meta-label" data-text="streakLabel">Streak</span>
+              <strong class="stat-value"><span id="statStreak" dir="ltr">0</span> <small data-text="daysUnit">d</small></strong>
+            </div>
+            <div class="stat-box">
+              <span class="meta-label" data-text="monthCountLabel">This month</span>
+              <strong class="stat-value"><span id="statMonthCount" dir="ltr">0</span></strong>
+            </div>
+            <div class="stat-box">
+              <span class="meta-label" data-text="avgFastLabel">Avg fast</span>
+              <strong class="stat-value"><span id="statAvg" dir="ltr">0.0</span> <small data-text="hoursUnit">h</small></strong>
+            </div>
+          </div>
+
+          <div class="month-nav">
+            <button id="prevMonthBtn" type="button" class="icon-btn-sm" aria-label="Previous month">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <strong id="monthLabel" class="month-label">—</strong>
+            <button id="nextMonthBtn" type="button" class="icon-btn-sm" aria-label="Next month">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+
+          <div id="weekdayRow" class="weekday-row" aria-hidden="true"></div>
+          <div id="calendarGrid" class="calendar-grid" role="grid"></div>
+
+          <div class="calendar-legend" aria-hidden="true">
+            <span><i class="legend-dot is-goal"></i><span data-text="monthLegendGoal">Goal reached</span></span>
+            <span><i class="legend-dot is-short"></i><span data-text="monthLegendShort">Shorter fast</span></span>
+          </div>
+
+          <div id="dayDetail" class="day-detail">
+            <div class="day-detail-head">
+              <strong id="selectedDateLabel">—</strong>
+              <button id="logThisDayBtn" type="button" class="link-btn" data-text="logThisDay">+ Add fast</button>
+            </div>
+            <ul id="dayEntries" class="day-entries"></ul>
+            <p id="dayEmptyText" class="day-empty" data-text="dayEmpty" hidden>No completed fasts logged on this day.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn-sm" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-top-controls">
+      <label class="lang-row">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="shareBtn" type="button" class="btn btn-secondary help-share-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-text="shareBtn">Share progress</span>
+      </button>
+    </div>
+
+    <section class="help-section">
+      <h3 data-text="backupTitle">Data backup</h3>
+      <p data-text="backupHint">All logs stay on this device. Export a JSON backup anytime or restore on another browser.</p>
+      <div class="help-btn-row">
+        <button id="exportJsonBtn" type="button" class="btn btn-secondary" data-text="exportJson">Export JSON</button>
+        <button id="importJsonBtn" type="button" class="btn btn-secondary" data-text="importJson">Import JSON</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <div class="help-danger-row">
+        <button id="clearAllBtn" type="button" class="link-btn danger-link" data-text="resetAllData">Reset all local data</button>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpStagesTitle">About metabolic stages</h3>
+      <p data-text="helpStagesBody"></p>
+      <p data-text="helpPrivacy"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="fasting-clock.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <h3 data-text="helpMultiTitle">Multiple schedules</h3>
+    <p data-text="helpMultiBody"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=fasting-clock&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <dialog id="endDialog" aria-labelledby="endDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="endDialogTitle" data-text="endDialogTitle">Complete fast</h2>
+      <button id="endCloseBtn" class="icon-btn-sm" aria-label="Close">×</button>
+    </form>
+    <div class="summary-callout">
+      <strong id="endDurationPreview" dir="ltr">16:00</strong>
+      <span id="endStagePreview">—</span>
+    </div>
+    <label class="field">
+      <span data-text="startTimeLabel">Start time</span>
+      <input id="endStartInput" type="datetime-local" required>
+    </label>
+    <label class="field">
+      <span data-text="endTimeLabel">End time</span>
+      <input id="endEndInput" type="datetime-local" required>
+    </label>
+    <div class="field">
+      <span data-text="feelingLabel">How did it feel?</span>
+      <div class="feeling-group" role="group">
+        <button type="button" class="feeling-btn" data-feeling="good" aria-pressed="true" data-text="feelingGood">Good</button>
+        <button type="button" class="feeling-btn" data-feeling="hungry" aria-pressed="false" data-text="feelingHungry">Hungry</button>
+        <button type="button" class="feeling-btn" data-feeling="tired" aria-pressed="false" data-text="feelingTired">Tired</button>
+      </div>
+    </div>
+    <label class="field">
+      <span data-text="noteLabel">Note (optional)</span>
+      <input id="endNoteInput" type="text" maxlength="140" placeholder="Water, black coffee, energy level…">
+    </label>
+    <p id="endError" class="form-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button id="saveFastBtn" type="button" class="btn btn-primary" data-text="saveFast">Save fast</button>
+      <button id="keepFastingBtn" type="button" class="btn btn-secondary" data-text="keepFasting">Keep fasting</button>
+    </div>
+    <div class="dialog-sub-action">
+      <button id="discardFastBtn" type="button" class="link-btn danger-link" data-text="discardFast">Discard active fast</button>
+    </div>
+  </dialog>
+
+  <dialog id="editDialog" aria-labelledby="editDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="editDialogTitle" data-text="editDialogTitleAdd">Log fast</h2>
+      <button id="editCloseBtn" class="icon-btn-sm" aria-label="Close">×</button>
+    </form>
+    <label class="field">
+      <span data-text="protocolLabel">Protocol</span>
+      <select id="editProtocolSelect">
+        <option value="16:8">16:8 (16h)</option>
+        <option value="18:6">18:6 (18h)</option>
+        <option value="20:4">20:4 (20h)</option>
+        <option value="OMAD">OMAD (23h)</option>
+      </select>
+    </label>
+    <label class="field">
+      <span data-text="startTimeLabel">Start time</span>
+      <input id="editStartInput" type="datetime-local" required>
+    </label>
+    <label id="editEndWrap" class="field">
+      <span data-text="endTimeLabel">End time</span>
+      <input id="editEndInput" type="datetime-local">
+    </label>
+    <div id="editFeelingWrap" class="field">
+      <span data-text="feelingLabel">How did it feel?</span>
+      <div class="feeling-group" role="group">
+        <button type="button" class="edit-feeling-btn" data-feeling="good" aria-pressed="true" data-text="feelingGood">Good</button>
+        <button type="button" class="edit-feeling-btn" data-feeling="hungry" aria-pressed="false" data-text="feelingHungry">Hungry</button>
+        <button type="button" class="edit-feeling-btn" data-feeling="tired" aria-pressed="false" data-text="feelingTired">Tired</button>
+      </div>
+    </div>
+    <label class="field">
+      <span data-text="noteLabel">Note (optional)</span>
+      <input id="editNoteInput" type="text" maxlength="140">
+    </label>
+    <p id="editError" class="form-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button id="editSaveBtn" type="button" class="btn btn-primary" data-text="saveChanges">Save</button>
+      <button id="editCancelBtn" type="button" class="btn btn-secondary" data-text="cancel">Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="importDialog" aria-labelledby="importDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="importDialogTitle" data-text="importDialogTitle">Import backup</h2>
+      <button id="importCloseBtn" class="icon-btn-sm" aria-label="Close">×</button>
+    </form>
+    <p id="importSummary" class="dialog-copy">—</p>
+    <div class="dialog-actions">
+      <button id="importMergeBtn" type="button" class="btn btn-primary" data-text="importMerge">Merge records</button>
+      <button id="importReplaceBtn" type="button" class="btn btn-secondary" data-text="importReplace">Replace all</button>
+    </div>
+    <div class="dialog-sub-action">
+      <button id="importCancelBtn" type="button" class="link-btn" data-text="cancel">Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirmClearDialog" aria-labelledby="confirmClearTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="confirmClearTitle" data-text="confirmClearTitle">Reset all local data?</h2>
+      <button id="confirmClearCloseBtn" class="icon-btn-sm" aria-label="Close">×</button>
+    </form>
+    <p class="dialog-copy" data-text="confirmClearDesc">This removes all saved fasting logs and the active timer from this device. Export a JSON backup first if you want to keep them.</p>
+    <div class="dialog-actions">
+      <button id="confirmClearCancelBtn" type="button" class="btn btn-secondary" data-text="cancel">Cancel</button>
+      <button id="confirmClearBtn" type="button" class="btn btn-danger" data-text="confirmClearBtn">Reset everything</button>
+    </div>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
+  </div>
+</body>
+</html>
