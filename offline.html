@@ -50,6 +50,7 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -1104,6 +1105,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   pointer-events: none;
   transition: opacity 0.18s ease;
 }
+#toast:not(:popover-open):not(.show) { display: none; }
 #toast:popover-open, #toast.show {
   opacity: 1;
   pointer-events: auto;
@@ -1486,7 +1488,7 @@ SOFTWARE.</pre></details>
     <button id="toastUndo" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
